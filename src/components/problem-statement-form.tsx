@@ -30,13 +30,13 @@ import { Slider } from "@/components/ui/slider";
 import { Checkbox } from "@/components/ui/checkbox";
 
 const formSchema = z.object({
-  title: z.string().min(10, {
-    message: "Problem title must be at least 10 characters.",
+  title: z.string().min(1, {
+    message: "Problem title is required.",
   }),
-  description: z.string().min(20, {
-    message: "Description must be at least 20 characters.",
+  description: z.string().min(1, {
+    message: "Description is required.",
   }),
-  sourceTeam: z.enum(Teams),
+  sourceTeam: z.enum(Teams, { required_error: "Source team is required."}),
   affectedTeams: z.array(z.enum(Teams)).min(1, { message: "Select at least one affected team." }),
   businessMetrics: z.array(z.enum(BusinessMetrics)).min(1, { message: "Select at least one business metric." }),
   impactScore: z.number().min(1).max(10),
