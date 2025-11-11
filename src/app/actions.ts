@@ -12,11 +12,13 @@ export async function getPrioritizedStatements(
 
   const aiInput = {
     problemStatements: problems.map(p => ({
-      statement: p.statement,
-      impact: p.impact,
-      targetArea: p.targetArea,
-      sourceArea: p.sourceArea,
-      affectedAreas: p.affectedAreas,
+      title: p.title,
+      description: p.description,
+      sourceTeam: p.sourceTeam,
+      affectedTeams: p.affectedTeams,
+      businessMetrics: p.businessMetrics,
+      impactScore: p.impactScore,
+      urgency: p.urgency,
       discussionNotes: p.discussionNotes,
     })),
   };
@@ -24,10 +26,10 @@ export async function getPrioritizedStatements(
   try {
     const result = await assignPriorityScores(aiInput);
     
-    const prioritizedMap = new Map(result.prioritizedStatements.map(p => [p.statement, p]));
+    const prioritizedMap = new Map(result.prioritizedStatements.map(p => [p.title, p]));
 
     const updatedProblems = problems.map(originalProblem => {
-      const prioritizedData = prioritizedMap.get(originalProblem.statement);
+      const prioritizedData = prioritizedMap.get(originalProblem.title);
       if (prioritizedData) {
         return {
           ...originalProblem,

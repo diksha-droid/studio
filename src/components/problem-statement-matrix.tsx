@@ -20,13 +20,14 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { PrioritizedProblemStatement } from "@/lib/types";
-import { TargetAreaIcons, ImpactIcons } from "@/components/icons";
+import { TeamIcons, UrgencyIcons } from "@/components/icons";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { Badge } from "@/components/ui/badge";
 
 interface ProblemStatementMatrixProps {
   problems: PrioritizedProblemStatement[];
@@ -110,10 +111,10 @@ export function ProblemStatementMatrix({
             <TableHeader>
               <TableRow>
                 <TableHead className="w-[100px] p-2"><SortableHeader tkey="priorityScore" label="Priority" className="-ml-4" /></TableHead>
-                <TableHead><SortableHeader tkey="statement" label="Problem Statement" className="-ml-4"/></TableHead>
-                <TableHead><SortableHeader tkey="impact" label="Impact" className="-ml-4"/></TableHead>
-                <TableHead><SortableHeader tkey="targetArea" label="Target Area" className="-ml-4"/></TableHead>
-                <TableHead>Notes</TableHead>
+                <TableHead><SortableHeader tkey="title" label="Problem" className="-ml-4"/></TableHead>
+                <TableHead><SortableHeader tkey="impactScore" label="Impact" className="-ml-4"/></TableHead>
+                <TableHead><SortableHeader tkey="urgency" label="Urgency" className="-ml-4"/></TableHead>
+                <TableHead>Source</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -141,21 +142,32 @@ export function ProblemStatementMatrix({
                           </TooltipProvider>
                       ) : <div className="text-center text-muted-foreground">-</div>}
                     </TableCell>
-                    <TableCell className="font-medium">{problem.statement}</TableCell>
+                    <TableCell className="font-medium">
+                      <div className="flex flex-col">
+                        <span>{problem.title}</span>
+                        <span className="text-xs text-muted-foreground max-w-xs truncate">{problem.description}</span>
+                        <div className="flex gap-1 mt-1 flex-wrap">
+                          {problem.businessMetrics.map(metric => <Badge key={metric} variant="secondary">{metric}</Badge>)}
+                        </div>
+                      </div>
+                    </TableCell>
                     <TableCell>
                         <div className="flex items-center gap-2">
-                            {React.createElement(ImpactIcons[problem.impact], { className: "h-4 w-4" })}
-                            <span className="capitalize">{problem.impact}</span>
+                            <span className="font-bold">{problem.impactScore}</span>
+                            <span className="text-muted-foreground">/ 10</span>
+                        </div>
+                    </TableCell>
+                    <TableCell>
+                        <div className="flex items-center gap-2">
+                            {React.createElement(UrgencyIcons[problem.urgency], { className: "h-4 w-4" })}
+                            <span className="capitalize">{problem.urgency}</span>
                         </div>
                     </TableCell>
                     <TableCell>
                          <div className="flex items-center gap-2">
-                            {React.createElement(TargetAreaIcons[problem.targetArea], { className: "h-4 w-4 text-muted-foreground" })}
-                            <span>{problem.targetArea}</span>
+                            {React.createElement(TeamIcons[problem.sourceTeam], { className: "h-4 w-4 text-muted-foreground" })}
+                            <span>{problem.sourceTeam}</span>
                         </div>
-                    </TableCell>
-                    <TableCell className="text-sm text-muted-foreground max-w-[200px] truncate">
-                        <TooltipProvider><Tooltip><TooltipTrigger asChild><p className="cursor-help">{problem.discussionNotes || "-"}</p></TooltipTrigger><TooltipContent><p className="max-w-xs whitespace-pre-wrap">{problem.discussionNotes}</p></TooltipContent></Tooltip></TooltipProvider>
                     </TableCell>
                     <TableCell className="text-right">
                         <Button variant="ghost" size="icon" onClick={() => onDeleteProblem(problem.id)}>

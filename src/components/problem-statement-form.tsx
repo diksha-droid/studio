@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -24,20 +25,22 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ProblemStatement, TargetAreas } from "@/lib/types";
+import { ProblemStatement, Teams, BusinessMetrics, UrgencyLevels } from "@/lib/types";
+import { Slider } from "@/components/ui/slider";
+import { Checkbox } from "@/components/ui/checkbox";
 
 const formSchema = z.object({
-  statement: z.string().min(10, {
-    message: "Problem statement must be at least 10 characters.",
+  title: z.string().min(10, {
+    message: "Problem title must be at least 10 characters.",
   }),
-  impact: z.enum(["low", "medium", "high"]),
-  targetArea: z.enum(TargetAreas),
-  sourceArea: z.string().min(2, {
-    message: "Source area must be at least 2 characters.",
+  description: z.string().min(20, {
+    message: "Description must be at least 20 characters.",
   }),
-  affectedAreas: z.string().min(2, {
-    message: "Affected areas must be at least 2 characters.",
-  }),
+  sourceTeam: z.enum(Teams),
+  affectedTeams: z.array(z.enum(Teams)).min(1, { message: "Select at least one affected team." }),
+  businessMetrics: z.array(z.enum(BusinessMetrics)).min(1, { message: "Select at least one business metric." }),
+  impactScore: z.number().min(1).max(10),
+  urgency: z.enum(UrgencyLevels),
   discussionNotes: z.string().optional(),
 });
 
@@ -51,17 +54,19 @@ export function ProblemStatementForm({ onAddProblem }: ProblemStatementFormProps
   const form = useForm<ProblemStatementFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      statement: "",
-      impact: "medium",
-      targetArea: "Technology",
-      sourceArea: "",
-      affectedAreas: "",
+      title: "",
+      description: "",
+      sourceTeam: "Leadership",
+      affectedTeams: [],
+      businessMetrics: [],
+      impactScore: 5,
+      urgency: "Medium",
       discussionNotes: "",
     },
   });
 
   function onSubmit(values: ProblemStatementFormValues) {
-    onAddProblem(values as Omit<ProblemStatement, 'id'>);
+    onAddProblem(values);
     form.reset();
   }
 
@@ -75,10 +80,23 @@ export function ProblemStatementForm({ onAddProblem }: ProblemStatementFormProps
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <FormField
               control={form.control}
-              name="statement"
+              name="title"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Problem Statement</FormLabel>
+                  <FormLabel>Problem Title</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g., Customer churn is high" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="description"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Detailed Description</FormLabel>
                   <FormControl>
                     <Textarea
                       placeholder="Describe the problem in detail..."
@@ -89,44 +107,157 @@ export function ProblemStatementForm({ onAddProblem }: ProblemStatementFormProps
                 </FormItem>
               )}
             />
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+            <FormField
+              control={form.control}
+              name="sourceTeam"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Source Team</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a team" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {Teams.map(team => (
+                        <SelectItem key={team} value={team}>{team}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="affectedTeams"
+              render={() => (
+                <FormItem>
+                  <FormLabel>Affected Teams</FormLabel>
+                  <div className="grid grid-cols-2 gap-2">
+                  {Teams.map((item) => (
+                    <FormField
+                      key={item}
+                      control={form.control}
+                      name="affectedTeams"
+                      render={({ field }) => {
+                        return (
+                          <FormItem
+                            key={item}
+                            className="flex flex-row items-start space-x-3 space-y-0"
+                          >
+                            <FormControl>
+                              <Checkbox
+                                checked={field.value?.includes(item)}
+                                onCheckedChange={(checked) => {
+                                  return checked
+                                    ? field.onChange([...(field.value || []), item])
+                                    : field.onChange(
+                                        field.value?.filter(
+                                          (value) => value !== item
+                                        )
+                                      )
+                                }}
+                              />
+                            </FormControl>
+                            <FormLabel className="text-sm font-normal">
+                              {item}
+                            </FormLabel>
+                          </FormItem>
+                        )
+                      }}
+                    />
+                  ))}
+                  </div>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="businessMetrics"
+              render={() => (
+                <FormItem>
+                  <FormLabel>Business Metrics</FormLabel>
+                   <div className="grid grid-cols-2 gap-2">
+                  {BusinessMetrics.map((item) => (
+                    <FormField
+                      key={item}
+                      control={form.control}
+                      name="businessMetrics"
+                      render={({ field }) => {
+                        return (
+                          <FormItem
+                            key={item}
+                            className="flex flex-row items-start space-x-3 space-y-0"
+                          >
+                            <FormControl>
+                              <Checkbox
+                                checked={field.value?.includes(item)}
+                                onCheckedChange={(checked) => {
+                                  return checked
+                                    ? field.onChange([...(field.value || []), item])
+                                    : field.onChange(
+                                        field.value?.filter(
+                                          (value) => value !== item
+                                        )
+                                      )
+                                }}
+                              />
+                            </FormControl>
+                            <FormLabel className="text-sm font-normal">
+                              {item}
+                            </FormLabel>
+                          </FormItem>
+                        )
+                      }}
+                    />
+                  ))}
+                  </div>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <FormField
                 control={form.control}
-                name="impact"
+                name="impactScore"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Impact</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select impact level" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="high">High</SelectItem>
-                        <SelectItem value="medium">Medium</SelectItem>
-                        <SelectItem value="low">Low</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    <FormLabel>Impact Score ({field.value})</FormLabel>
+                    <FormControl>
+                      <Slider
+                        min={1}
+                        max={10}
+                        step={1}
+                        defaultValue={[field.value]}
+                        onValueChange={(value) => field.onChange(value[0])}
+                      />
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
               <FormField
                 control={form.control}
-                name="targetArea"
+                name="urgency"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Target Area</FormLabel>
-                     <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormLabel>Urgency</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select target area" />
+                          <SelectValue placeholder="Select urgency level" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {TargetAreas.map(area => (
-                          <SelectItem key={area} value={area}>{area}</SelectItem>
+                        {UrgencyLevels.map(level => (
+                          <SelectItem key={level} value={level}>{level}</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
@@ -135,32 +266,7 @@ export function ProblemStatementForm({ onAddProblem }: ProblemStatementFormProps
                 )}
               />
             </div>
-            <FormField
-              control={form.control}
-              name="sourceArea"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Source Area</FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g., Legacy software" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="affectedAreas"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Affected Areas</FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g., Sales, Customer Support" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            
              <FormField
               control={form.control}
               name="discussionNotes"

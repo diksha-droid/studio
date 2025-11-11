@@ -20,36 +20,42 @@ import { Lightbulb } from "lucide-react";
 const initialProblems: PrioritizedProblemStatement[] = [
   {
     id: '1',
-    statement: "Recruitment process is too slow, taking over 60 days to fill a position.",
-    impact: "high",
-    targetArea: "Recruitment",
-    sourceArea: "HR Policy",
-    affectedAreas: "All departments",
-    discussionNotes: "CEO mentioned this is a top priority for this quarter. Affects our ability to scale.",
+    title: "Recruitment process is too slow",
+    description: "Takes over 60 days to fill a position, which affects our ability to scale.",
+    sourceTeam: "Recruitment",
+    affectedTeams: ["Recruitment", "Field Ops", "Account Management"],
+    businessMetrics: ["Reduce time", "Improve productivity"],
+    impactScore: 8,
+    urgency: "High",
+    discussionNotes: "CEO mentioned this is a top priority for this quarter.",
     priorityScore: 9,
-    rationale: "High impact on business growth and scalability. Affects all departments and is a stated CEO priority."
+    rationale: "High urgency and high impact on business growth. Affects multiple departments and is a stated CEO priority."
   },
   {
     id: '2',
-    statement: "Field ops teams lack a real-time scheduling tool, leading to inefficient routing.",
-    impact: "medium",
-    targetArea: "Field Ops",
-    sourceArea: "Technology Gap",
-    affectedAreas: "Scheduling, Account Management",
+    title: "Lack of real-time scheduling tool for field ops",
+    description: "Field ops teams lack a real-time scheduling tool, leading to inefficient routing and manual work.",
+    sourceTeam: "Field Ops",
+    affectedTeams: ["Field Ops", "Scheduling"],
+    businessMetrics: ["Reduce cost", "Improve productivity"],
+    impactScore: 6,
+    urgency: "Medium",
     discussionNotes: "Scheduling team is currently using spreadsheets. Lots of manual work and errors.",
     priorityScore: 7,
-    rationale: "Medium impact with a clear path to improvement through technology. Directly affects operational efficiency."
+    rationale: "Medium urgency with a clear path to improvement through technology. Directly affects operational efficiency."
   },
   {
     id: '3',
-    statement: "The monthly QC report is generated manually and is often late.",
-    impact: "low",
-    targetArea: "QC",
-    sourceArea: "Reporting Process",
-    affectedAreas: "Account Management",
-    discussionNotes: "While annoying, it has not caused major client issues yet. Could be automated.",
+    title: "Monthly QC report is generated manually",
+    description: "The monthly QC report is generated manually and is often late, though it has not caused major client issues yet.",
+    sourceTeam: "QC",
+    affectedTeams: ["QC", "Account Management"],
+    businessMetrics: ["Improve quality", "Reduce time"],
+    impactScore: 3,
+    urgency: "Low",
+    discussionNotes: "Could be automated, but not critical right now.",
     priorityScore: 4,
-    rationale: "Low business impact, though it presents a clear opportunity for automation to improve efficiency. It's a localized problem within the QC team."
+    rationale: "Low urgency and impact, though it presents a clear opportunity for automation to improve efficiency."
   }
 ];
 
@@ -116,7 +122,7 @@ export default function Home() {
                 <CardContent>
                     <ol className="list-decimal list-inside space-y-2 text-sm text-muted-foreground">
                         <li>Use the form to add problem statements discussed with your team.</li>
-                        <li>Capture impact, target areas, and discussion notes for context.</li>
+                        <li>Capture all the details about the problem to give the AI context.</li>
                         <li>The list of problems will appear in the matrix to the right.</li>
                         <li>Click <strong>Prioritize with AI</strong> to automatically get a priority score and rationale.</li>
                         <li>Use the prioritized list to focus your resources effectively.</li>

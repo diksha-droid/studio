@@ -12,21 +12,19 @@ import {
   Minus,
   ArrowUp,
 } from 'lucide-react';
-import { TargetArea, Impact } from '@/lib/types';
+import { Team, Urgency } from '@/lib/types';
 
-export const TargetAreaIcons: Record<TargetArea, React.ElementType<LucideProps>> = {
+export const TeamIcons: Record<Team, React.ElementType<LucideProps>> = {
+  "Leadership": Briefcase,
   "Recruitment": Users,
-  "CEO": Briefcase,
   "Scheduling": Calendar,
   "Field Ops": Truck,
   "QC": ShieldCheck,
   "Account Management": Handshake,
-  "Technology": Cpu,
-  "Other": MoreHorizontal,
 };
 
-export const ImpactIcons: Record<Impact, React.ElementType<LucideProps>> = {
-  "low": ArrowDown,
-  "medium": Minus,
-  "high": ArrowUp,
+export const UrgencyIcons: Record<Urgency, React.ElementType<LucideProps>> = {
+  "Low": ArrowDown,
+  "Medium": Minus,
+  "High": ArrowUp,
 };
