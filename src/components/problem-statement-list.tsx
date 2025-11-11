@@ -2,7 +2,7 @@
 "use client";
 
 import * as React from "react";
-import { Trash2, FileDown, MoreVertical } from "lucide-react";
+import { Trash2, FileDown, MoreVertical, User as UserIcon } from "lucide-react";
 import type { User } from "firebase/auth";
 
 import { Button } from "@/components/ui/button";
@@ -133,17 +133,17 @@ export function ProblemStatementList({
                         </div>
                     </div>
                     <div className="space-y-2">
-                        <h4 className="font-semibold text-muted-foreground">Impact</h4>
-                        <div className="flex items-center gap-2">
-                            <span className="font-bold text-base">{problem.impactScore}</span>
-                            <span className="text-muted-foreground">/ 10</span>
-                        </div>
-                    </div>
-                    <div className="space-y-2">
                         <h4 className="font-semibold text-muted-foreground">Urgency</h4>
                         <div className="flex items-center gap-2">
                             {React.createElement(UrgencyIcons[problem.urgency], { className: "h-4 w-4" })}
                             <span className="capitalize">{problem.urgency}</span>
+                        </div>
+                    </div>
+                     <div className="space-y-2">
+                        <h4 className="font-semibold text-muted-foreground">Created By</h4>
+                        <div className="flex items-center gap-2">
+                           <UserIcon className="h-4 w-4" />
+                            <span>User: ...{problem.userId.slice(-6)}</span>
                         </div>
                     </div>
                 </CardContent>
