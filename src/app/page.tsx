@@ -66,12 +66,13 @@ export default function Home() {
     if (!problems) return;
 
     const headers = [
-      "ID", "Title", "Description", "Source Team", "Affected Teams",
+      "ID", "User Name", "Title", "Description", "Source Team", "Affected Teams",
       "Business Metrics", "Impact Score", "Urgency", "Discussion Notes"
     ];
 
     const rows = problems.map(p => [
       p.id,
+      `"${p.userName.replace(/"/g, '""')}"`,
       `"${p.title.replace(/"/g, '""')}"`,
       `"${p.description.replace(/"/g, '""')}"`,
       p.sourceTeam,

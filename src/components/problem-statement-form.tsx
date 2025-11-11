@@ -42,6 +42,7 @@ const formSchema = z.object({
   impactScore: z.number().min(1).max(10),
   urgency: z.enum(UrgencyLevels),
   discussionNotes: z.string().optional(),
+  userName: z.string().min(1, { message: "Your name is required." }),
 });
 
 type ProblemStatementFormValues = z.infer<typeof formSchema>;
@@ -63,6 +64,7 @@ export function ProblemStatementForm({ onAddProblem, disabled }: ProblemStatemen
       impactScore: 5,
       urgency: "Medium",
       discussionNotes: "",
+      userName: "",
     },
   });
 
@@ -80,6 +82,19 @@ export function ProblemStatementForm({ onAddProblem, disabled }: ProblemStatemen
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <fieldset disabled={disabled} className="space-y-6">
+              <FormField
+                control={form.control}
+                name="userName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Your Name</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g., Jane Doe" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
               <FormField
                 control={form.control}
                 name="title"

@@ -40,15 +40,31 @@ service cloud.firestore {
       function isOwner(userId) {
         return isSignedIn() && request.auth.uid == userId;
       }
+      
+      // Helper function to validate the incoming ProblemStatement data.
+      function isValidProblemStatement(data) {
+        return data.title is string && data.title.size() > 0
+          && data.description is string && data.description.size() > 0
+          && data.sourceTeam is string && data.sourceTeam.size() > 0
+          && data.userName is string && data.userName.size() > 0
+          && data.affectedTeams is list && data.affectedTeams.size() > 0
+          && data.businessMetrics is list && data.businessMetrics.size() > 0
+          && data.impactScore is number && data.impactScore >= 1 && data.impactScore <= 10
+          && data.urgency is string && data.urgency in ['Low', 'Medium', 'High']
+          && data.userId is string && data.userId == request.auth.uid;
+      }
+
 
       // Allow any signed-in user to read the list of problem statements or a single one.
       allow read: if isSignedIn();
 
-      // Allow creation if the user is signed in and is the owner of the new data.
-      allow create: if isOwner(request.resource.data.userId);
+      // Allow creation if the user is signed in, is the owner, and the data is valid.
+      allow create: if isOwner(request.resource.data.userId) && isValidProblemStatement(request.resource.data);
 
       // Allow updates and deletes only if the user is the owner of the existing document.
-      allow update, delete: if isOwner(resource.data.userId);
+      // For updates, also validate the new data.
+      allow update: if isOwner(resource.data.userId) && isValidProblemStatement(request.resource.data);
+      allow delete: if isOwner(resource.data.userId);
     }
   }
 }

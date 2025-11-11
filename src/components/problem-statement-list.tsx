@@ -143,7 +143,7 @@ export function ProblemStatementList({
                         <h4 className="font-semibold text-muted-foreground">Created By</h4>
                         <div className="flex items-center gap-2">
                            <UserIcon className="h-4 w-4" />
-                            <span>User: ...{problem.userId.slice(-6)}</span>
+                            <span>{problem.userName}</span>
                         </div>
                     </div>
                 </CardContent>
