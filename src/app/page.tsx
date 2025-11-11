@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { AppHeader } from "@/components/app-header";
 import { ProblemStatementForm } from "@/components/problem-statement-form";
-import { ProblemStatementMatrix } from "@/components/problem-statement-matrix";
+import { ProblemStatementList } from "@/components/problem-statement-list";
 import { PrioritizedProblemStatement, ProblemStatement } from "@/lib/types";
 import { getPrioritizedStatements } from "@/app/actions";
 import { useToast } from "@/hooks/use-toast";
@@ -104,6 +104,45 @@ export default function Home() {
     }
   };
 
+  const handleExport = () => {
+    const headers = [
+      "ID", "Title", "Description", "Source Team", "Affected Teams",
+      "Business Metrics", "Impact Score", "Urgency", "Discussion Notes",
+      "Priority Score", "Rationale"
+    ];
+
+    const rows = problems.map(p => [
+      p.id,
+      `"${p.title.replace(/"/g, '""')}"`,
+      `"${p.description.replace(/"/g, '""')}"`,
+      p.sourceTeam,
+      `"${p.affectedTeams.join(", ")}"`,
+      `"${p.businessMetrics.join(", ")}"`,
+      p.impactScore,
+      p.urgency,
+      `"${(p.discussionNotes || '').replace(/"/g, '""')}"`,
+      p.priorityScore || "",
+      `"${(p.rationale || '').replace(/"/g, '""')}"`
+    ].join(","));
+
+    const csvContent = "data:text/csv;charset=utf-8," 
+      + headers.join(",") + "\n" 
+      + rows.join("\n");
+
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", "problem-statements.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+     toast({
+      title: "Export Successful",
+      description: "The problem statements have been exported to CSV.",
+    });
+  };
+
   return (
     <div className="flex flex-col min-h-screen bg-background">
       <AppHeader />
@@ -123,18 +162,19 @@ export default function Home() {
                     <ol className="list-decimal list-inside space-y-2 text-sm text-muted-foreground">
                         <li>Use the form to add problem statements discussed with your team.</li>
                         <li>Capture all the details about the problem to give the AI context.</li>
-                        <li>The list of problems will appear in the matrix to the right.</li>
+                        <li>The list of problems will appear in the list to the right.</li>
                         <li>Click <strong>Prioritize with AI</strong> to automatically get a priority score and rationale.</li>
-                        <li>Use the prioritized list to focus your resources effectively.</li>
+                        <li>Export your prioritized list to CSV for sharing.</li>
                     </ol>
                 </CardContent>
             </Card>
           </div>
           <div className="lg:col-span-2">
-            <ProblemStatementMatrix
+            <ProblemStatementList
               problems={problems}
               onPrioritize={handlePrioritize}
               onDeleteProblem={handleDeleteProblem}
+              onExport={handleExport}
               isLoading={isLoading}
             />
           </div>
