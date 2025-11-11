@@ -1,0 +1,90 @@
+{
+  "entities": {
+    "ProblemStatement": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ProblemStatement",
+      "type": "object",
+      "description": "Represents a problem statement identified by the user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the problem statement."
+        },
+        "statement": {
+          "type": "string",
+          "description": "The actual text of the problem statement."
+        },
+        "impact": {
+          "type": "string",
+          "description": "The impact level of the problem on the business (e.g., low, medium, high).",
+          "format": "string"
+        },
+        "targetArea": {
+          "type": "string",
+          "description": "The specific target area affected by the problem (e.g., recruitment, scheduling).",
+          "format": "string"
+        },
+        "sourceArea": {
+          "type": "string",
+          "description": "The source area that the problem originates from.",
+          "format": "string"
+        },
+        "affectedAreas": {
+          "type": "array",
+          "description": "Areas affected by the problem",
+          "items": {
+            "type": "string"
+          }
+        },
+        "priority": {
+          "type": "number",
+          "description": "The priority score assigned to the problem statement (likely generated automatically)."
+        },
+        "discussionNotes": {
+          "type": "string",
+          "description": "Notes taken during team discussions about the problem statement."
+        }
+      },
+      "required": [
+        "id",
+        "statement",
+        "impact",
+        "targetArea",
+        "sourceArea",
+        "affectedAreas",
+        "priority"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}/problemStatements/{problemStatementId}",
+        "definition": {
+          "entityName": "ProblemStatement",
+          "schema": {
+            "$ref": "#/backend/entities/ProblemStatement"
+          },
+          "description": "Stores problem statements created by a specific user. Uses path-based ownership to ensure only the user can access their problem statements. Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "problemStatementId",
+              "description": "The unique identifier of the problem statement."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to store and prioritize problem statements identified by users across different departments. It follows the principle of Authorization Independence by storing each problem statement within a user-specific collection. This approach avoids the need for complex security rules that rely on hierarchical data access. The structure employs path-based ownership, where each user controls the problem statements they create. \n\nEach user has a dedicated collection (`/users/{userId}/problemStatements/{problemStatementId}`), ensuring that only the user can access and modify their problem statements unless a collaborative approach is explicitly implemented later (e.g., via a 'sharedWith' list). This structure is highly scalable and secure. The denormalization strategy ensures that all necessary authorization information is readily available at each document level.\n\nThis design supports the QAPs by enabling secure `list` operations. Because each user's problem statements are stored in their own collection, listing problem statements is secure by default. No filtering is required in the security rules, which simplifies the rules and improves performance.  If collaborative features are added, then a `members` map with roles can be denormalized into each `problemStatement` document."
+  }
+}
