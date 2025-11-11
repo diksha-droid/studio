@@ -5,8 +5,7 @@ import { useState } from "react";
 import { AppHeader } from "@/components/app-header";
 import { ProblemStatementForm } from "@/components/problem-statement-form";
 import { ProblemStatementList } from "@/components/problem-statement-list";
-import { PrioritizedProblemStatement, ProblemStatement } from "@/lib/types";
-import { getPrioritizedStatements } from "@/app/actions";
+import { ProblemStatement } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
 import {
   Card,
@@ -17,7 +16,7 @@ import {
 } from "@/components/ui/card";
 import { Lightbulb } from "lucide-react";
 
-const initialProblems: PrioritizedProblemStatement[] = [
+const initialProblems: ProblemStatement[] = [
   {
     id: '1',
     title: "Recruitment process is too slow",
@@ -28,8 +27,6 @@ const initialProblems: PrioritizedProblemStatement[] = [
     impactScore: 8,
     urgency: "High",
     discussionNotes: "CEO mentioned this is a top priority for this quarter.",
-    priorityScore: 9,
-    rationale: "High urgency and high impact on business growth. Affects multiple departments and is a stated CEO priority."
   },
   {
     id: '2',
@@ -41,8 +38,6 @@ const initialProblems: PrioritizedProblemStatement[] = [
     impactScore: 6,
     urgency: "Medium",
     discussionNotes: "Scheduling team is currently using spreadsheets. Lots of manual work and errors.",
-    priorityScore: 7,
-    rationale: "Medium urgency with a clear path to improvement through technology. Directly affects operational efficiency."
   },
   {
     id: '3',
@@ -54,18 +49,15 @@ const initialProblems: PrioritizedProblemStatement[] = [
     impactScore: 3,
     urgency: "Low",
     discussionNotes: "Could be automated, but not critical right now.",
-    priorityScore: 4,
-    rationale: "Low urgency and impact, though it presents a clear opportunity for automation to improve efficiency."
   }
 ];
 
 export default function Home() {
-  const [problems, setProblems] = useState<PrioritizedProblemStatement[]>(initialProblems);
-  const [isLoading, setIsLoading] = useState(false);
+  const [problems, setProblems] = useState<ProblemStatement[]>(initialProblems);
   const { toast } = useToast();
 
   const handleAddProblem = (newProblem: Omit<ProblemStatement, 'id'>) => {
-    const problemWithId: PrioritizedProblemStatement = {
+    const problemWithId: ProblemStatement = {
       ...newProblem,
       id: crypto.randomUUID(),
     };
@@ -84,31 +76,10 @@ export default function Home() {
     });
   }
 
-  const handlePrioritize = async () => {
-    setIsLoading(true);
-    try {
-      const prioritized = await getPrioritizedStatements(problems);
-      setProblems(prioritized);
-      toast({
-        title: "AI Prioritization Complete",
-        description: "Priority scores and rationales have been updated.",
-      });
-    } catch (error) {
-      toast({
-        variant: "destructive",
-        title: "Uh oh! Something went wrong.",
-        description: "Could not get AI prioritization. Please try again.",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   const handleExport = () => {
     const headers = [
       "ID", "Title", "Description", "Source Team", "Affected Teams",
-      "Business Metrics", "Impact Score", "Urgency", "Discussion Notes",
-      "Priority Score", "Rationale"
+      "Business Metrics", "Impact Score", "Urgency", "Discussion Notes"
     ];
 
     const rows = problems.map(p => [
@@ -120,9 +91,7 @@ export default function Home() {
       `"${p.businessMetrics.join(", ")}"`,
       p.impactScore,
       p.urgency,
-      `"${(p.discussionNotes || '').replace(/"/g, '""')}"`,
-      p.priorityScore || "",
-      `"${(p.rationale || '').replace(/"/g, '""')}"`
+      `"${(p.discussionNotes || '').replace(/"/g, '""')}"`
     ].join(","));
 
     const csvContent = "data:text/csv;charset=utf-8," 
@@ -161,9 +130,8 @@ export default function Home() {
                 <CardContent>
                     <ol className="list-decimal list-inside space-y-2 text-sm text-muted-foreground">
                         <li>Use the form to add problem statements discussed with your team.</li>
-                        <li>Capture all the details about the problem to give the AI context.</li>
-                        <li>The list of problems will appear in the list to the right.</li>
-                        <li>Click <strong>Prioritize with AI</strong> to automatically get a priority score and rationale.</li>
+                        <li>Capture all the details about the problem to give the context.</li>
+                        <li>The list of problems will appear in the list to the right, sorted by impact.</li>
                         <li>Export your prioritized list to CSV for sharing.</li>
                     </ol>
                 </CardContent>
@@ -172,10 +140,8 @@ export default function Home() {
           <div className="lg:col-span-2">
             <ProblemStatementList
               problems={problems}
-              onPrioritize={handlePrioritize}
               onDeleteProblem={handleDeleteProblem}
               onExport={handleExport}
-              isLoading={isLoading}
             />
           </div>
         </div>

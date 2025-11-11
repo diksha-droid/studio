@@ -35,8 +35,3 @@ export type ProblemStatement = {
   urgency: Urgency;
   discussionNotes?: string;
 };
-
-export type PrioritizedProblemStatement = ProblemStatement & {
-  priorityScore?: number;
-  rationale?: string;
-};

@@ -2,7 +2,7 @@
 "use client";
 
 import * as React from "react";
-import { BrainCircuit, Loader2, Trash2, FileDown, MoreVertical } from "lucide-react";
+import { Trash2, FileDown, MoreVertical } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -13,7 +13,7 @@ import {
   CardTitle,
   CardFooter
 } from "@/components/ui/card";
-import { PrioritizedProblemStatement } from "@/lib/types";
+import { ProblemStatement } from "@/lib/types";
 import { TeamIcons, UrgencyIcons } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -24,27 +24,19 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 interface ProblemStatementListProps {
-  problems: PrioritizedProblemStatement[];
-  onPrioritize: () => Promise<void>;
+  problems: ProblemStatement[];
   onDeleteProblem: (id: string) => void;
   onExport: () => void;
-  isLoading: boolean;
 }
 
 export function ProblemStatementList({
   problems,
-  onPrioritize,
   onDeleteProblem,
   onExport,
-  isLoading,
 }: ProblemStatementListProps) {
   
   const sortedProblems = React.useMemo(() => {
-    return [...problems].sort((a, b) => {
-      const aScore = a.priorityScore ?? -1;
-      const bScore = b.priorityScore ?? -1;
-      return bScore - aScore;
-    });
+    return [...problems].sort((a, b) => b.impactScore - a.impactScore);
   }, [problems]);
 
   return (
@@ -54,18 +46,10 @@ export function ProblemStatementList({
             <div>
                 <CardTitle>Problem Statements</CardTitle>
                 <CardDescription>
-                A prioritized list of identified problems.
+                A list of identified problems, sorted by impact.
                 </CardDescription>
             </div>
             <div className="flex items-center gap-2">
-                 <Button onClick={onPrioritize} disabled={isLoading || problems.length === 0} size="sm">
-                    {isLoading ? (
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    ) : (
-                        <BrainCircuit className="mr-2 h-4 w-4" />
-                    )}
-                    Prioritize with AI
-                </Button>
                 <Button onClick={onExport} disabled={problems.length === 0} size="sm" variant="outline">
                     <FileDown className="mr-2 h-4 w-4" />
                     Export CSV
@@ -81,22 +65,13 @@ export function ProblemStatementList({
                 <CardHeader className="p-4 bg-muted/50">
                    <div className="flex justify-between items-start">
                         <div className="flex items-center gap-4">
-                             {problem.priorityScore !== undefined ? (
-                                <div 
-                                    className="flex items-center justify-center h-10 w-10 rounded-full font-bold bg-primary text-primary-foreground text-lg"
-                                >
-                                    {problem.priorityScore}
-                                </div>
-                            ) : (
-                                <div 
-                                    className="flex items-center justify-center h-10 w-10 rounded-full font-bold bg-secondary text-secondary-foreground"
-                                >
-                                    -
-                                </div>
-                            )}
+                            <div 
+                                className="flex items-center justify-center h-10 w-10 rounded-full font-bold bg-primary text-primary-foreground text-lg"
+                            >
+                                {problem.impactScore}
+                            </div>
                             <div>
                                 <h3 className="font-semibold text-lg">{problem.title}</h3>
-                                {problem.rationale && <p className="text-xs text-muted-foreground max-w-prose mt-1">{problem.rationale}</p>}
                             </div>
                         </div>
                         <DropdownMenu>
