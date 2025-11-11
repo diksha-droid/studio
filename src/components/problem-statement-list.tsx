@@ -3,6 +3,7 @@
 
 import * as React from "react";
 import { Trash2, FileDown, MoreVertical } from "lucide-react";
+import type { User } from "firebase/auth";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -29,13 +30,15 @@ interface ProblemStatementListProps {
   onDeleteProblem: (id: string) => void;
   onExport: () => void;
   isLoading: boolean;
+  currentUser: User | null;
 }
 
 export function ProblemStatementList({
   problems,
   onDeleteProblem,
   onExport,
-  isLoading
+  isLoading,
+  currentUser,
 }: ProblemStatementListProps) {
   
   const sortedProblems = React.useMemo(() => {
@@ -83,19 +86,21 @@ export function ProblemStatementList({
                                 <h3 className="font-semibold text-lg">{problem.title}</h3>
                             </div>
                         </div>
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="icon" className="h-8 w-8">
-                                    <MoreVertical className="h-4 w-4" />
-                                </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                                <DropdownMenuItem onClick={() => onDeleteProblem(problem.id)} className="text-destructive">
-                                    <Trash2 className="mr-2 h-4 w-4"/>
-                                    Delete
-                                </DropdownMenuItem>
-                            </DropdownMenuContent>
-                        </DropdownMenu>
+                        {currentUser && currentUser.uid === problem.userId && (
+                          <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                  <Button variant="ghost" size="icon" className="h-8 w-8">
+                                      <MoreVertical className="h-4 w-4" />
+                                  </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                  <DropdownMenuItem onClick={() => onDeleteProblem(problem.id)} className="text-destructive">
+                                      <Trash2 className="mr-2 h-4 w-4"/>
+                                      Delete
+                                  </DropdownMenuItem>
+                              </DropdownMenuContent>
+                          </DropdownMenu>
+                        )}
                    </div>
                 </CardHeader>
                 <CardContent className="p-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">

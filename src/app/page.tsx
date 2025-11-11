@@ -34,17 +34,17 @@ export default function Home() {
   }, [user, isUserLoading, auth]);
 
   const problemStatementsRef = useMemoFirebase(() => {
-    if (!user) return null;
-    return collection(firestore, 'users', user.uid, 'problemStatements');
-  }, [firestore, user]);
+    if (!firestore) return null;
+    return collection(firestore, 'problemStatements');
+  }, [firestore]);
 
   const { data: problems, isLoading: areProblemsLoading } = useCollection<ProblemStatement>(problemStatementsRef);
 
   const handleAddProblem = (newProblem: Omit<ProblemStatement, 'id' | 'userId'>) => {
-    if (!problemStatementsRef) return;
+    if (!problemStatementsRef || !user) return;
     const problemWithId: Omit<ProblemStatement, 'id'> = {
       ...newProblem,
-      userId: user!.uid,
+      userId: user.uid,
     };
     addDocumentNonBlocking(problemStatementsRef, problemWithId);
     toast({
@@ -131,6 +131,7 @@ export default function Home() {
               onDeleteProblem={handleDeleteProblem}
               onExport={handleExport}
               isLoading={areProblemsLoading || isUserLoading}
+              currentUser={user}
             />
           </div>
         </div>

@@ -101,13 +101,13 @@
   "firestore": {
     "structure": [
       {
-        "path": "/users/{userId}/problemStatements/{problemStatementId}",
+        "path": "/problemStatements/{problemStatementId}",
         "definition": {
           "entityName": "ProblemStatement",
           "schema": {
             "$ref": "#/backend/entities/ProblemStatement"
           },
-          "description": "Stores problem statements created by a specific user. Uses path-based ownership to ensure only the user can access their problem statements. Includes denormalized 'userId' for authorization independence."
+          "description": "Stores all problem statements in a shared, root-level collection. The 'userId' field in each document determines ownership for write operations."
         }
       }
     ]
