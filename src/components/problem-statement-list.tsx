@@ -22,7 +22,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Separator } from "./ui/separator";
 
 interface ProblemStatementListProps {
   problems: PrioritizedProblemStatement[];
@@ -96,8 +95,8 @@ export function ProblemStatementList({
                                 </div>
                             )}
                             <div>
-                                <CardTitle className="text-lg">{problem.title}</CardTitle>
-                                {problem.rationale && <CardDescription className="text-xs max-w-prose mt-1">{problem.rationale}</CardDescription>}
+                                <h3 className="font-semibold text-lg">{problem.title}</h3>
+                                {problem.rationale && <p className="text-xs text-muted-foreground max-w-prose mt-1">{problem.rationale}</p>}
                             </div>
                         </div>
                         <DropdownMenu>
