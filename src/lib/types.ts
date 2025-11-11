@@ -34,4 +34,5 @@ export type ProblemStatement = {
   impactScore: number;
   urgency: Urgency;
   discussionNotes?: string;
+  userId: string;
 };

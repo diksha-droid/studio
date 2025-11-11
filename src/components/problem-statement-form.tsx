@@ -47,10 +47,11 @@ const formSchema = z.object({
 type ProblemStatementFormValues = z.infer<typeof formSchema>;
 
 interface ProblemStatementFormProps {
-  onAddProblem: (problem: Omit<ProblemStatement, 'id'>) => void;
+  onAddProblem: (problem: Omit<ProblemStatement, 'id' | 'userId'>) => void;
+  disabled?: boolean;
 }
 
-export function ProblemStatementForm({ onAddProblem }: ProblemStatementFormProps) {
+export function ProblemStatementForm({ onAddProblem, disabled }: ProblemStatementFormProps) {
   const form = useForm<ProblemStatementFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -78,166 +79,15 @@ export function ProblemStatementForm({ onAddProblem }: ProblemStatementFormProps
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            <FormField
-              control={form.control}
-              name="title"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Problem Title</FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g., Customer churn is high" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="description"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Detailed Description</FormLabel>
-                  <FormControl>
-                    <Textarea
-                      placeholder="Describe the problem in detail..."
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="sourceTeam"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Source Team</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select a team" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {Teams.map(team => (
-                        <SelectItem key={team} value={team}>{team}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="affectedTeams"
-              render={() => (
-                <FormItem>
-                  <FormLabel>Affected Teams</FormLabel>
-                  <div className="grid grid-cols-2 gap-2">
-                  {Teams.map((item) => (
-                    <FormField
-                      key={item}
-                      control={form.control}
-                      name="affectedTeams"
-                      render={({ field }) => {
-                        return (
-                          <FormItem
-                            key={item}
-                            className="flex flex-row items-start space-x-3 space-y-0"
-                          >
-                            <FormControl>
-                              <Checkbox
-                                checked={field.value?.includes(item)}
-                                onCheckedChange={(checked) => {
-                                  return checked
-                                    ? field.onChange([...(field.value || []), item])
-                                    : field.onChange(
-                                        field.value?.filter(
-                                          (value) => value !== item
-                                        )
-                                      )
-                                }}
-                              />
-                            </FormControl>
-                            <FormLabel className="text-sm font-normal">
-                              {item}
-                            </FormLabel>
-                          </FormItem>
-                        )
-                      }}
-                    />
-                  ))}
-                  </div>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="businessMetrics"
-              render={() => (
-                <FormItem>
-                  <FormLabel>Business Metrics</FormLabel>
-                   <div className="grid grid-cols-2 gap-2">
-                  {BusinessMetrics.map((item) => (
-                    <FormField
-                      key={item}
-                      control={form.control}
-                      name="businessMetrics"
-                      render={({ field }) => {
-                        return (
-                          <FormItem
-                            key={item}
-                            className="flex flex-row items-start space-x-3 space-y-0"
-                          >
-                            <FormControl>
-                              <Checkbox
-                                checked={field.value?.includes(item)}
-                                onCheckedChange={(checked) => {
-                                  return checked
-                                    ? field.onChange([...(field.value || []), item])
-                                    : field.onChange(
-                                        field.value?.filter(
-                                          (value) => value !== item
-                                        )
-                                      )
-                                }}
-                              />
-                            </FormControl>
-                            <FormLabel className="text-sm font-normal">
-                              {item}
-                            </FormLabel>
-                          </FormItem>
-                        )
-                      }}
-                    />
-                  ))}
-                  </div>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <fieldset disabled={disabled} className="space-y-6">
               <FormField
                 control={form.control}
-                name="impactScore"
+                name="title"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Impact Score ({field.value})</FormLabel>
+                    <FormLabel>Problem Title</FormLabel>
                     <FormControl>
-                      <Slider
-                        min={1}
-                        max={10}
-                        step={1}
-                        defaultValue={[field.value]}
-                        onValueChange={(value) => field.onChange(value[0])}
-                      />
+                      <Input placeholder="e.g., Customer churn is high" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -245,19 +95,36 @@ export function ProblemStatementForm({ onAddProblem }: ProblemStatementFormProps
               />
               <FormField
                 control={form.control}
-                name="urgency"
+                name="description"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Urgency</FormLabel>
+                    <FormLabel>Detailed Description</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        placeholder="Describe the problem in detail..."
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="sourceTeam"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Source Team</FormLabel>
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select urgency level" />
+                          <SelectValue placeholder="Select a team" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {UrgencyLevels.map(level => (
-                          <SelectItem key={level} value={level}>{level}</SelectItem>
+                        {Teams.map(team => (
+                          <SelectItem key={team} value={team}>{team}</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
@@ -265,27 +132,163 @@ export function ProblemStatementForm({ onAddProblem }: ProblemStatementFormProps
                   </FormItem>
                 )}
               />
-            </div>
-            
-             <FormField
-              control={form.control}
-              name="discussionNotes"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Discussion Notes</FormLabel>
-                  <FormControl>
-                    <Textarea
-                      placeholder="Capture notes from the team discussion..."
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <Button type="submit" className="w-full">
-              <PlusCircle className="mr-2 h-4 w-4" /> Add Problem Statement
-            </Button>
+
+              <FormField
+                control={form.control}
+                name="affectedTeams"
+                render={() => (
+                  <FormItem>
+                    <FormLabel>Affected Teams</FormLabel>
+                    <div className="grid grid-cols-2 gap-2">
+                    {Teams.map((item) => (
+                      <FormField
+                        key={item}
+                        control={form.control}
+                        name="affectedTeams"
+                        render={({ field }) => {
+                          return (
+                            <FormItem
+                              key={item}
+                              className="flex flex-row items-start space-x-3 space-y-0"
+                            >
+                              <FormControl>
+                                <Checkbox
+                                  checked={field.value?.includes(item)}
+                                  onCheckedChange={(checked) => {
+                                    return checked
+                                      ? field.onChange([...(field.value || []), item])
+                                      : field.onChange(
+                                          field.value?.filter(
+                                            (value) => value !== item
+                                          )
+                                        )
+                                  }}
+                                />
+                              </FormControl>
+                              <FormLabel className="text-sm font-normal">
+                                {item}
+                              </FormLabel>
+                            </FormItem>
+                          )
+                        }}
+                      />
+                    ))}
+                    </div>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="businessMetrics"
+                render={() => (
+                  <FormItem>
+                    <FormLabel>Business Metrics</FormLabel>
+                    <div className="grid grid-cols-2 gap-2">
+                    {BusinessMetrics.map((item) => (
+                      <FormField
+                        key={item}
+                        control={form.control}
+                        name="businessMetrics"
+                        render={({ field }) => {
+                          return (
+                            <FormItem
+                              key={item}
+                              className="flex flex-row items-start space-x-3 space-y-0"
+                            >
+                              <FormControl>
+                                <Checkbox
+                                  checked={field.value?.includes(item)}
+                                  onCheckedChange={(checked) => {
+                                    return checked
+                                      ? field.onChange([...(field.value || []), item])
+                                      : field.onChange(
+                                          field.value?.filter(
+                                            (value) => value !== item
+                                          )
+                                        )
+                                  }}
+                                />
+                              </FormControl>
+                              <FormLabel className="text-sm font-normal">
+                                {item}
+                              </FormLabel>
+                            </FormItem>
+                          )
+                        }}
+                      />
+                    ))}
+                    </div>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <FormField
+                  control={form.control}
+                  name="impactScore"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Impact Score ({field.value})</FormLabel>
+                      <FormControl>
+                        <Slider
+                          min={1}
+                          max={10}
+                          step={1}
+                          defaultValue={[field.value]}
+                          onValueChange={(value) => field.onChange(value[0])}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="urgency"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Urgency</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select urgency level" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {UrgencyLevels.map(level => (
+                            <SelectItem key={level} value={level}>{level}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              
+              <FormField
+                control={form.control}
+                name="discussionNotes"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Discussion Notes</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        placeholder="Capture notes from the team discussion..."
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <Button type="submit" className="w-full" disabled={disabled}>
+                <PlusCircle className="mr-2 h-4 w-4" /> Add Problem Statement
+              </Button>
+            </fieldset>
           </form>
         </Form>
       </CardContent>

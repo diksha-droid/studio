@@ -22,17 +22,20 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface ProblemStatementListProps {
   problems: ProblemStatement[];
   onDeleteProblem: (id: string) => void;
   onExport: () => void;
+  isLoading: boolean;
 }
 
 export function ProblemStatementList({
   problems,
   onDeleteProblem,
   onExport,
+  isLoading
 }: ProblemStatementListProps) {
   
   const sortedProblems = React.useMemo(() => {
@@ -59,7 +62,13 @@ export function ProblemStatementList({
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
-          {sortedProblems.length > 0 ? (
+          {isLoading ? (
+            <div className="space-y-4">
+              <Skeleton className="h-48 w-full" />
+              <Skeleton className="h-48 w-full" />
+              <Skeleton className="h-48 w-full" />
+            </div>
+          ) : sortedProblems.length > 0 ? (
             sortedProblems.map((problem) => (
               <Card key={problem.id} className="overflow-hidden">
                 <CardHeader className="p-4 bg-muted/50">

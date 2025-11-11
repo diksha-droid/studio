@@ -10,11 +10,10 @@
  * Key Security Decisions:
  * - Users can only access problem statements they own.
  * - Listing all problem statements across all users is disallowed.
- * - The 'id' field of a problem statement must match its document ID to prevent inconsistencies.
- * - The prototype does not enforce schema validation for all data fields.
+ * - The 'userId' field of a problem statement must match the authenticated user's ID to prevent inconsistencies.
  *
  * Denormalization for Authorization:
- *  The 'id' of the problem statement is used as a denormalized ownership field.
+ *  The 'userId' of the problem statement is used as a denormalized ownership field.
  */
 rules_version = '2';
 service cloud.firestore {
@@ -44,28 +43,20 @@ service cloud.firestore {
         return isSignedIn() && request.auth.uid == userId;
       }
 
-      // Helper function to check if the user is the owner of the existing problem statement
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
       // Allow read access to the problem statement if the user is the owner
       allow get: if isOwner(userId);
 
       // Allow listing problem statements if the user is the owner
       allow list: if isOwner(userId);
 
-      // Allow creating a new problem statement if the user is the owner and the document ID matches the user ID
-      allow create: if isOwner(userId)
-                  && request.resource.data.id == problemStatementId;
+      // Allow creating a new problem statement if the user is the owner and the userId in the document matches
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
 
-      // Allow updating a problem statement if the user is the owner
-      // Enforce immutability of the ID field.
-      allow update: if isExistingOwner(userId)
-                  && request.resource.data.id == resource.data.id;
+      // Allow updating a problem statement if the user is the owner and the userId is not changed
+      allow update: if isOwner(userId) && request.resource.data.userId == resource.data.userId;
 
       // Allow deleting a problem statement if the user is the owner
-      allow delete: if isExistingOwner(userId);
+      allow delete: if isOwner(userId);
     }
   }
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo } from "react";
+import { collection, doc } from 'firebase/firestore';
 
 import { AppHeader } from "@/components/app-header";
 import { ProblemStatementForm } from "@/components/problem-statement-form";
@@ -15,53 +16,37 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Lightbulb } from "lucide-react";
+import { useAuth, useCollection, useFirestore, useMemoFirebase, useUser } from "@/firebase";
+import { initiateAnonymousSignIn } from "@/firebase/non-blocking-login";
+import { addDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 
-const initialProblems: ProblemStatement[] = [
-  {
-    id: '1',
-    title: "Recruitment process is too slow",
-    description: "Takes over 60 days to fill a position, which affects our ability to scale.",
-    sourceTeam: "Recruitment",
-    affectedTeams: ["Recruitment", "Field Ops", "Account Management"],
-    businessMetrics: ["Reduce time", "Improve productivity"],
-    impactScore: 8,
-    urgency: "High",
-    discussionNotes: "CEO mentioned this is a top priority for this quarter.",
-  },
-  {
-    id: '2',
-    title: "Lack of real-time scheduling tool for field ops",
-    description: "Field ops teams lack a real-time scheduling tool, leading to inefficient routing and manual work.",
-    sourceTeam: "Field Ops",
-    affectedTeams: ["Field Ops", "Scheduling"],
-    businessMetrics: ["Reduce cost", "Improve productivity"],
-    impactScore: 6,
-    urgency: "Medium",
-    discussionNotes: "Scheduling team is currently using spreadsheets. Lots of manual work and errors.",
-  },
-  {
-    id: '3',
-    title: "Monthly QC report is generated manually",
-    description: "The monthly QC report is generated manually and is often late, though it has not caused major client issues yet.",
-    sourceTeam: "QC",
-    affectedTeams: ["QC", "Account Management"],
-    businessMetrics: ["Improve quality", "Reduce time"],
-    impactScore: 3,
-    urgency: "Low",
-    discussionNotes: "Could be automated, but not critical right now.",
-  }
-];
 
 export default function Home() {
-  const [problems, setProblems] = useState<ProblemStatement[]>(initialProblems);
   const { toast } = useToast();
+  const auth = useAuth();
+  const { user, isUserLoading } = useUser();
+  const firestore = useFirestore();
 
-  const handleAddProblem = (newProblem: Omit<ProblemStatement, 'id'>) => {
-    const problemWithId: ProblemStatement = {
+  useEffect(() => {
+    if (!user && !isUserLoading) {
+      initiateAnonymousSignIn(auth);
+    }
+  }, [user, isUserLoading, auth]);
+
+  const problemStatementsRef = useMemoFirebase(() => {
+    if (!user) return null;
+    return collection(firestore, 'users', user.uid, 'problemStatements');
+  }, [firestore, user]);
+
+  const { data: problems, isLoading: areProblemsLoading } = useCollection<ProblemStatement>(problemStatementsRef);
+
+  const handleAddProblem = (newProblem: Omit<ProblemStatement, 'id' | 'userId'>) => {
+    if (!problemStatementsRef) return;
+    const problemWithId: Omit<ProblemStatement, 'id'> = {
       ...newProblem,
-      id: crypto.randomUUID(),
+      userId: user!.uid,
     };
-    setProblems((prev) => [problemWithId, ...prev]);
+    addDocumentNonBlocking(problemStatementsRef, problemWithId);
     toast({
       title: "Success",
       description: "Problem statement added.",
@@ -69,7 +54,8 @@ export default function Home() {
   };
 
   const handleDeleteProblem = (id: string) => {
-    setProblems((prev) => prev.filter((p) => p.id !== id));
+    if (!problemStatementsRef) return;
+    deleteDocumentNonBlocking(doc(problemStatementsRef, id));
     toast({
       title: "Success",
       description: "Problem statement removed.",
@@ -77,6 +63,8 @@ export default function Home() {
   }
 
   const handleExport = () => {
+    if (!problems) return;
+
     const headers = [
       "ID", "Title", "Description", "Source Team", "Affected Teams",
       "Business Metrics", "Impact Score", "Urgency", "Discussion Notes"
@@ -94,8 +82,8 @@ export default function Home() {
       `"${(p.discussionNotes || '').replace(/"/g, '""')}"`
     ].join(","));
 
-    const csvContent = "data:text/csv;charset=utf-8," 
-      + headers.join(",") + "\n" 
+    const csvContent = "data:text/csv;charset=utf-8,"
+      + headers.join(",") + "\n"
       + rows.join("\n");
 
     const encodedUri = encodeURI(csvContent);
@@ -118,7 +106,7 @@ export default function Home() {
       <main className="flex-1 container mx-auto p-4 sm:p-6 lg:p-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
           <div className="lg:col-span-1 space-y-8">
-            <ProblemStatementForm onAddProblem={handleAddProblem} />
+            <ProblemStatementForm onAddProblem={handleAddProblem} disabled={!user} />
             <Card>
                 <CardHeader className="flex flex-row items-center gap-4">
                     <Lightbulb className="w-8 h-8 text-accent"/>
@@ -139,9 +127,10 @@ export default function Home() {
           </div>
           <div className="lg:col-span-2">
             <ProblemStatementList
-              problems={problems}
+              problems={problems || []}
               onDeleteProblem={handleDeleteProblem}
               onExport={handleExport}
+              isLoading={areProblemsLoading || isUserLoading}
             />
           </div>
         </div>
